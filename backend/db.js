@@ -6,7 +6,7 @@ export const persistent = Boolean(URL_ && KEY);
 const memPlayers = new Map();
 const memMessages = new Map();
 
-async function call(path, { method = "GET", body, prefer } = {}) {
+export async function call(path, { method = "GET", body, prefer } = {}) {
   const headers = { apikey: KEY, "Content-Type": "application/json" };
   if (KEY.startsWith("eyJ")) headers.Authorization = `Bearer ${KEY}`; // ancienne clé service_role
   if (prefer) headers.Prefer = prefer;

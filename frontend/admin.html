@@ -9,6 +9,7 @@
 <body><main>
 <header class="hero"><h1>🛡️🦇 Modération</h1><h2>Espace modos et admins</h2></header>
 <p id="status" role="status"></p>
+<section class="panel" id="test" hidden><h3>Mission test</h3><select id="number" aria-label="Mission"></select><button id="start">Lancer</button><p id="state" role="status"></p><button id="validate">L’événement s’est produit</button><button id="close" class="tag">Terminer</button><ul class="cards" id="claims"></ul></section>
 <section class="panel" id="mod" hidden><h3>Joueurs</h3><ul class="cards" id="players"></ul></section>
 <form class="panel" id="roles" hidden><h3>Rôles</h3><ul id="staff"></ul><input name="username" placeholder="Pseudo Twitch" required><select name="role"><option value="modo">Modo</option><option value="admin">Admin</option><option value="joueur">Joueur (retirer)</option></select><button>Appliquer</button></form>
 <form id="editor" hidden><div id="fields"></div><button>Enregistrer les messages</button></form>
@@ -68,4 +69,5 @@ $("editor").onsubmit = async (e) => {
   scrollTo(0, 0);
 };
 </script>
+<script src="mission-mod.js"></script>
 </body></html>

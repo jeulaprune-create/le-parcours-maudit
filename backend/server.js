@@ -2,6 +2,7 @@ import express from "express";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as db from "./db.js";
+import { missionRoutes } from "./mission.js";
 
 const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url)));
 const { PORT = 3000, INIT_KEY } = process.env;
@@ -18,7 +19,7 @@ const app = express();
 app.use(express.json({ limit: "10kb" }));
 // Seul le site Netlify peut appeler l’API depuis un navigateur.
 app.use((req, res, next) => {
-  res.set({ "Access-Control-Allow-Origin": FRONT_URL, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, PUT" });
+  res.set({ "Access-Control-Allow-Origin": FRONT_URL, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, PUT, POST" });
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
@@ -72,6 +73,8 @@ const need = (...allowed) => async (req, res, next) => {
   } catch (err) { console.error(err.message); res.status(503).json({ error: "Base indisponible." }); }
 };
 const safe = (handler) => (req, res) => handler(req, res).catch((err) => { console.error(err.message); res.status(503).json({ error: "Base indisponible." }); });
+
+missionRoutes(app, need, safe);
 
 app.get("/api/me", need("joueur", "modo", "admin"), safe(async (req, res) => {
   const player = await db.getPlayer(`twitch_user_id=eq.${req.user.id}`);

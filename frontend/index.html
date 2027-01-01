@@ -9,10 +9,11 @@
 <body><main>
 <header class="hero"><h1>🦇 Laprune88</h1><h2>Le parcours maudit</h2></header>
 <section class="panel"><h3>Mon profil</h3><p id="me">Connecte-toi pour voir ton profil.</p><button id="auth">Se connecter avec Twitch</button></section>
+<section class="panel" id="mission" hidden><h3>Mission test</h3><p id="mtext"></p><p id="minfo" role="status"></p><button id="claim" hidden>Valider ma mission</button></section>
 <section class="panel"><h3>Huit étapes t’attendent</h3>
 <div class="path" aria-label="Parcours de 8 étapes"><div>🦇</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🏆</div></div>
 <p>Tape <strong>!init</strong> dans le chat Twitch pour entrer dans le parcours.</p></section>
-<section class="panel"><h3>Les Nidouilles</h3><div class="total" id="total">…</div><p id="status" role="status">Chargement…</p><ul class="cards" id="list"></ul></section>
+<section class="panel"><h3>Les Lapruniens</h3><div class="total" id="total">…</div><p id="status" role="status">Chargement…</p><ul class="cards" id="list"></ul></section>
 <footer>🦇 Gotham City · Laprune88 · <span id="version"></span><br><a href="admin.html">Modération</a></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -47,4 +48,5 @@ session().then(async (s) => {
 $("auth").onclick = async () => (await session()) ? logout() : login();
 fetch(`${CONFIG.api}/version`).then((r) => r.json()).then((v) => $("version").textContent = `v${v.version}`);
 </script>
+<script src="mission.js"></script>
 </body></html>

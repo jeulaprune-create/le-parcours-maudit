@@ -2,7 +2,7 @@
 
 DA et points connus du jeu. Site : **Laprune88**. Jeu : **Le parcours maudit**.
 
-**Version : V1.1.0**
+**Version : V1.2.0**
 Numérotation : Major.Minor.Bugfix
 Source : code Python d’origine, remplacé dans la 1.0.1 (les règles ci-dessous restent à recoder).
 
@@ -14,7 +14,7 @@ Source : code Python d’origine, remplacé dans la 1.0.1 (les règles ci-dessou
 - Ambiance : Gotham, nocturne, paranormal.
 - Emblème : 🦇 (🛡️🦇 pour la modération)
 - Pied de page : « 🦇 Gotham City · Laprune88 »
-- Les joueurs sont appelés les **Nidouilles** (classement et commande `!nid`).
+- Les joueurs sont appelés les **Lapruniens** (liste des joueurs).
 
 ### Ton
 Français, tutoiement pour les viewers, messages courts avec emojis.
@@ -43,7 +43,7 @@ Vocabulaire : enquête, mission, parcours, « Centre de contrôle de Gotham ».
 ## Règles connues
 
 ### Déroulement
-1. Inscriptions ouvertes, par le site (connexion Twitch) ou `!nid`.
+1. Inscriptions ouvertes, par le site (connexion Twitch) ou `!init`.
 2. Chaque viewer reçoit **8 missions distinctes** tirées au hasard parmi **30**.
 3. Il ne voit que sa mission actuelle. Les modérateurs voient tous les parcours.
 4. Un modérateur démarre la partie. Les inscriptions se ferment.
@@ -60,9 +60,8 @@ Vocabulaire : enquête, mission, parcours, « Centre de contrôle de Gotham ».
 - « Enquête suivante » augmente le numéro d’enquête ; les parcours sont conservés.
 - « Nouvelle partie » archive la précédente ; il faut se réinscrire.
 
-### Commandes du chat (version d’origine)
-- `!nid` : s’inscrire.
-- `!parcours` et `!carte` : recevoir le lien vers sa mission.
+### Commande du chat
+- `!init` : seule commande sur le live. Tout le reste se fait sur le site.
 
 ### Les 30 missions
 1. 🏃 Une chasse commence
@@ -97,6 +96,5 @@ Vocabulaire : enquête, mission, parcours, « Centre de contrôle de Gotham ».
 30. ☠️ Tous les joueurs de l’enquête sont éliminés
 
 ## Points à décider
-- Commande d’inscription : `!nid` (version d’origine) ou `!init` (prototype actuel).
 - Règle de remplacement pour les missions impossibles pendant une enquête (preuves selon l’entité, objet maudit, os, élimination complète).
 - L’ancien README annonçait 27 puis 37 missions à certains endroits ; le code en contenait 30.

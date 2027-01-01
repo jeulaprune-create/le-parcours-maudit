@@ -2,6 +2,11 @@
 
 Format Major.Minor.Bugfix. 
 
+## 1.2.0
+- Première mission test (lancée par un modo, validée sur le site en 120 secondes).
+- Les joueurs deviennent Les Lapruniens.
+- !init est la seule commande du chat.
+
 ## 1.1.0
 - Joueurs sauvegardés dans Supabase (supabase/01_schema.sql).
 - Interface plus visuelle.
