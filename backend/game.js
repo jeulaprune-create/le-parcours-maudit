@@ -6,7 +6,7 @@ const STEPS = 8;
 const rep = "return=representation";
 const now = () => new Date().toISOString();
 const left = (p) => Math.max(0, Math.ceil((Date.parse(p.pending_until ?? 0) - Date.now()) / 1000));
-const latest = async () => (await call("games?order=created_at.desc&limit=1&select=*,players(username)")).data[0];
+const latest = async () => (await call("games?order=created_at.desc&limit=1&select=*,players!winner_id(username)")).data[0];
 const paths = async (game) => (await call(`game_paths?game_id=eq.${game}&select=*,players(username)&order=step.desc`)).data;
 const draw = () => {
   const all = MISSIONS.map((_, i) => i + 1);

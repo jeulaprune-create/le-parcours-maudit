@@ -1,6 +1,6 @@
 # Laprune88 : Le parcours maudit
 
-Version 1.3.0.
+Version 1.3.1.
 Numérotation Major.Minor.Bugfix. DA et règles du jeu : DA_ET_JEU.md.
 
 ## Hébergement

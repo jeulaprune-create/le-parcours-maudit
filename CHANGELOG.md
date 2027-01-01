@@ -2,6 +2,9 @@
 
 Format Major.Minor.Bugfix. 
 
+## 1.3.1
+- Correction : « Base indisponible » (relation ambiguë entre games et players).
+
 ## 1.3.0
 - Jeu complet : parcours aléatoire de 8 actions, soundboard des 30 actions, délai réglable, gagnant.
 - Suivi des parcours par les modos.
