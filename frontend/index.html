@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<title>Laprune88 · Le parcours maudit</title>
+</head>
+<body><main>
+<header class="hero"><h1>🦇 Laprune88</h1><h2>Le parcours maudit</h2></header>
+<section class="panel"><h3>Mon profil</h3><p id="me">Connecte-toi pour voir ton profil.</p><button id="auth">Se connecter avec Twitch</button></section>
+<section class="panel"><h3>Huit étapes t’attendent</h3>
+<div class="path" aria-label="Parcours de 8 étapes"><div>🦇</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🏆</div></div>
+<p>Tape <strong>!init</strong> dans le chat Twitch pour entrer dans le parcours.</p></section>
+<section class="panel"><h3>Les Nidouilles</h3><div class="total" id="total">…</div><p id="status" role="status">Chargement…</p><ul class="cards" id="list"></ul></section>
+<footer>🦇 Gotham City · Laprune88 · <span id="version"></span><br><a href="admin.html">Modération</a></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+async function refresh() {
+  try {
+    const res = await fetch(`${CONFIG.api}/players`);
+    if (!res.ok) throw new Error();
+    const { total, players } = await res.json();
+    $("total").textContent = total;
+    $("status").textContent = total ? "joueurs inscrits" : "Personne pour le moment. Sois la première âme !";
+    $("list").replaceChildren(...players.map((p) => {
+      const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = p.username[0].toUpperCase(); s.textContent = p.username;
+      li.append(b, s); return li;
+    }));
+  } catch { $("status").textContent = "Liste indisponible. Nouvel essai bientôt."; }
+  setTimeout(refresh, 10000);
+}
+refresh();
+session().then(async (s) => {
+  if (!s) return;
+  $("auth").textContent = "Se déconnecter";
+  try {
+    const me = await api("/api/me");
+    $("me").textContent = `${me.name} · rôle : ${me.role} · ${me.since ? "inscrit le " + new Date(me.since).toLocaleDateString("fr-CA") : "pas encore inscrit : tape !init"}`;
+  } catch (err) { $("me").textContent = err.message; }
+});
+$("auth").onclick = async () => (await session()) ? logout() : login();
+fetch(`${CONFIG.api}/version`).then((r) => r.json()).then((v) => $("version").textContent = `v${v.version}`);
+</script>
+</body></html>

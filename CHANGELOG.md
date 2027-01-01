@@ -1,6 +1,13 @@
 # Journal des versions
 
-Format Major.Minor.Bugfix. La version reste 1.0.1 tant que le projet n’est pas publié.
+Format Major.Minor.Bugfix. 
+
+## 1.1.0
+- Joueurs sauvegardés dans Supabase (supabase/01_schema.sql).
+- Interface plus visuelle.
+- Page de modération : réponses du robot avec balises.
+- Connexion Twitch et rôles joueur, modo, admin.
+- Site sur Netlify (frontend), API sur Render (backend).
 
 ## 1.0.1
 - Site Laprune88, jeu Le parcours maudit.

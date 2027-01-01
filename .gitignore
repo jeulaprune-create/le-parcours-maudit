@@ -25,3 +25,4 @@ dist/
 build/
 coverage/
 *.zip
+frontend/config.js
