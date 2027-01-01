@@ -3,50 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La chasse maudite · Laprune88</title>
 <link rel="stylesheet" href="style.css">
-<title>Laprune88 · Le parcours maudit</title>
 </head>
-<body><main>
+<body><nav id="nav"></nav><main>
 <header class="hero"><h1>🦇 Laprune88</h1><h2>Le parcours maudit</h2></header>
-<section class="panel"><h3>Mon profil</h3><p id="me">Connecte-toi pour voir ton profil.</p><button id="auth">Se connecter avec Twitch</button></section>
-<section class="panel" id="mission" hidden><h3>Mission test</h3><p id="mtext"></p><p id="minfo" role="status"></p><button id="claim" hidden>Valider ma mission</button></section>
-<section class="panel"><h3>Huit étapes t’attendent</h3>
-<div class="path" aria-label="Parcours de 8 étapes"><div>🦇</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🔒</div><div>🏆</div></div>
-<p>Tape <strong>!init</strong> dans le chat Twitch pour entrer dans le parcours.</p></section>
-<section class="panel"><h3>Les Lapruniens</h3><div class="total" id="total">…</div><p id="status" role="status">Chargement…</p><ul class="cards" id="list"></ul></section>
-<footer>🦇 Gotham City · Laprune88 · <span id="version"></span><br><a href="admin.html">Modération</a></footer>
+<section class="panel"><h3>Mon parcours</h3><div class="path" id="path"></div><p class="big" id="text">Connecte-toi avec Twitch pour voir ton parcours.</p><p id="info" role="status"></p><button id="claim" hidden>Valider ma mission</button></section>
+<section class="panel"><h3>Les Lapruniens</h3><div class="total" id="total">…</div><ul class="cards" id="list"></ul></section>
+<footer>🦇 Gotham City · Laprune88</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="auth.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
-async function refresh() {
-  try {
-    const res = await fetch(`${CONFIG.api}/players`);
-    if (!res.ok) throw new Error();
-    const { total, players } = await res.json();
-    $("total").textContent = total;
-    $("status").textContent = total ? "joueurs inscrits" : "Personne pour le moment. Sois la première âme !";
-    $("list").replaceChildren(...players.map((p) => {
-      const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
-      b.textContent = p.username[0].toUpperCase(); s.textContent = p.username;
-      li.append(b, s); return li;
-    }));
-  } catch { $("status").textContent = "Liste indisponible. Nouvel essai bientôt."; }
-  setTimeout(refresh, 10000);
+function show(d) {
+  const g = d.game;
+  $("path").replaceChildren(...Array.from({ length: 8 }, (_, i) => make("div", { textContent: i < d.step ? "✓" : i === d.step && d.mission ? "🦇" : "🔒" })));
+  $("text").textContent = !g ? "Aucune mission pour le moment."
+    : !g.open ? (g.winner ? `🏆 ${g.winner} a terminé le parcours !` : "Mission terminée.")
+    : d.inGame ? d.mission : "La mission est commencée. Tape !init pour la prochaine.";
+  $("claim").hidden = !d.remaining;
+  $("info").textContent = d.remaining ? `Valide vite : ${d.remaining} secondes.` : g?.open && d.inGame ? "👻 En attente de l’événement…" : "";
 }
-refresh();
-session().then(async (s) => {
-  if (!s) return;
-  $("auth").textContent = "Se déconnecter";
+const send = async (path, options) => { try { show(await api(path, options)); } catch (err) { $("info").textContent = err.message; } };
+$("claim").onclick = () => send("/api/game/claim", { method: "POST" });
+session().then((s) => { if (!s) return; const loop = async () => { await send("/api/game"); setTimeout(loop, 3000); }; loop(); });
+async function players() {
   try {
-    const me = await api("/api/me");
-    $("me").textContent = `${me.name} · rôle : ${me.role} · ${me.since ? "inscrit le " + new Date(me.since).toLocaleDateString("fr-CA") : "pas encore inscrit : tape !init"}`;
-  } catch (err) { $("me").textContent = err.message; }
-});
-$("auth").onclick = async () => (await session()) ? logout() : login();
-fetch(`${CONFIG.api}/version`).then((r) => r.json()).then((v) => $("version").textContent = `v${v.version}`);
+    const { total, players } = await (await fetch(`${CONFIG.api}/players`)).json();
+    $("total").textContent = total;
+    $("list").replaceChildren(...players.map((p) => make("li", { textContent: p.username })));
+  } catch { $("total").textContent = "…"; }
+  setTimeout(players, 15000);
+}
+players();
 </script>
-<script src="mission.js"></script>
 </body></html>

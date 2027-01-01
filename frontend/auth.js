@@ -10,3 +10,19 @@ async function api(path, options = {}) {
   if (!res.ok) throw new Error(data.error);
   return data;
 }
+const $ = (id) => document.getElementById(id);
+const make = (tag, props) => Object.assign(document.createElement(tag), props);
+
+// Barre du haut : les onglets Modération et Admin dépendent du rôle.
+const ready = (async () => {
+  const nav = $("nav"), here = location.pathname.split("/").pop() || "index.html";
+  const link = (href, text) => nav.append(make("a", { href, textContent: text, className: href.startsWith(here.replace(".html", "")) ? "on" : "" }));
+  link("index.html", "👻 La chasse maudite");
+  const s = await session();
+  let me = null;
+  if (s) me = await api("/api/me").catch(() => null);
+  if (me && me.role !== "joueur") link("mod.html", "🛡️ Modération");
+  if (me?.role === "admin") link("admin.html", "⚙️ Admin");
+  nav.append(make("button", { textContent: s ? `${me?.name ?? ""} · Déconnexion` : "Se connecter avec Twitch", onclick: s ? logout : login }));
+  return me;
+})();

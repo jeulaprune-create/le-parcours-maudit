@@ -2,6 +2,11 @@
 
 Format Major.Minor.Bugfix. 
 
+## 1.3.0
+- Jeu complet : parcours aléatoire de 8 actions, soundboard des 30 actions, délai réglable, gagnant.
+- Suivi des parcours par les modos.
+- Barre de navigation selon le rôle.
+
 ## 1.2.0
 - Première mission test (lancée par un modo, validée sur le site en 120 secondes).
 - Les joueurs deviennent Les Lapruniens.

@@ -2,7 +2,7 @@
 
 DA et points connus du jeu. Site : **Laprune88**. Jeu : **Le parcours maudit**.
 
-**Version : V1.2.0**
+**Version : V1.3.0**
 Numérotation : Major.Minor.Bugfix
 Source : code Python d’origine, remplacé dans la 1.0.1 (les règles ci-dessous restent à recoder).
 
@@ -43,22 +43,19 @@ Vocabulaire : enquête, mission, parcours, « Centre de contrôle de Gotham ».
 ## Règles connues
 
 ### Déroulement
-1. Inscriptions ouvertes, par le site (connexion Twitch) ou `!init`.
+1. Les viewers s’inscrivent avec `!init` avant le lancement.
 2. Chaque viewer reçoit **8 missions distinctes** tirées au hasard parmi **30**.
 3. Il ne voit que sa mission actuelle. Les modérateurs voient tous les parcours.
 4. Un modérateur démarre la partie. Les inscriptions se ferment.
 5. Quand un événement se produit, un modérateur le valide.
-6. Les viewers dont c’est la mission active ont **120 secondes** pour cliquer « Valider ma mission ».
+6. Les viewers dont c’est la mission active ont un délai réglable (120 secondes par défaut) pour cliquer « Valider ma mission ».
 7. Le premier qui réclame sa 8e mission gagne et la partie se termine.
 
 ### Précisions
 - L’éligibilité est figée au moment de la validation.
 - Une validation ne peut être réclamée qu’une fois par joueur.
 - Délai dépassé : il faut une nouvelle validation de l’événement.
-- En pause, personne ne peut réclamer, mais le délai continue de s’écouler.
-- « Annuler » retire la dernière validation et les progrès qui en découlent.
-- « Enquête suivante » augmente le numéro d’enquête ; les parcours sont conservés.
-- « Nouvelle partie » archive la précédente ; il faut se réinscrire.
+- « Annuler les validations en attente » retire les délais en cours, pas les étapes réussies.
 
 ### Commande du chat
 - `!init` : seule commande sur le live. Tout le reste se fait sur le site.

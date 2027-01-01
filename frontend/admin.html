@@ -6,11 +6,9 @@
 <link rel="stylesheet" href="style.css">
 <title>Modération · Laprune88</title>
 </head>
-<body><main>
-<header class="hero"><h1>🛡️🦇 Modération</h1><h2>Espace modos et admins</h2></header>
+<body><nav id="nav"></nav><main>
+<h1>⚙️ Admin</h1>
 <p id="status" role="status"></p>
-<section class="panel" id="test" hidden><h3>Mission test</h3><select id="number" aria-label="Mission"></select><button id="start">Lancer</button><p id="state" role="status"></p><button id="validate">L’événement s’est produit</button><button id="close" class="tag">Terminer</button><ul class="cards" id="claims"></ul></section>
-<section class="panel" id="mod" hidden><h3>Joueurs</h3><ul class="cards" id="players"></ul></section>
 <form class="panel" id="roles" hidden><h3>Rôles</h3><ul id="staff"></ul><input name="username" placeholder="Pseudo Twitch" required><select name="role"><option value="modo">Modo</option><option value="admin">Admin</option><option value="joueur">Joueur (retirer)</option></select><button>Appliquer</button></form>
 <form id="editor" hidden><div id="fields"></div><button>Enregistrer les messages</button></form>
 <footer><a href="index.html">Retour au site</a></footer>
@@ -19,9 +17,7 @@
 <script src="config.js"></script>
 <script src="auth.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
 const sample = { pseudo: "Alex", jeu: "Le parcours maudit", site: location.origin, nombre: "12" };
-const make = (tag, props) => Object.assign(document.createElement(tag), props);
 function field(m) {
   const box = make("section", { className: "panel" });
   const area = make("textarea", { name: m.key, rows: 3, maxLength: 400, value: m.template });
@@ -42,11 +38,7 @@ async function loadStaff() {
 (async () => {
   try {
     const me = await api("/api/me");
-    if (me.role === "joueur") throw new Error("Page réservée aux modos et admins.");
-    const { players } = await api("/api/mod/players");
-    $("players").replaceChildren(...players.map((p) => make("li", { textContent: p.username })));
-    $("mod").hidden = false;
-    if (me.role !== "admin") return;
+    if (me.role !== "admin") throw new Error("Page réservée aux admins.");
     await loadStaff();
     $("fields").replaceChildren(...(await api("/api/admin/messages")).messages.map(field));
     $("roles").hidden = $("editor").hidden = false;
@@ -69,5 +61,4 @@ $("editor").onsubmit = async (e) => {
   scrollTo(0, 0);
 };
 </script>
-<script src="mission-mod.js"></script>
 </body></html>

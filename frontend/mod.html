@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modération · Laprune88</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body><nav id="nav"></nav><main>
+<h1>🛡️ Modération</h1>
+<section class="panel"><h3>Mission</h3><label for="seconds">Délai pour valider (secondes)</label><input id="seconds" type="number" min="10" max="900" value="120"><button id="start">🚀 Lancer une mission</button><button id="delay" class="tag">Changer le délai</button><button id="cancel" class="tag">Annuler les validations en attente</button><button id="end" class="tag">Terminer la mission</button><p id="state" role="status">Chargement…</p></section>
+<section class="panel"><h3>Que se passe-t-il en jeu ?</h3><div class="board" id="board"></div></section>
+<section class="panel"><h3>Parcours des joueurs</h3><div id="paths"></div></section>
+<footer>🦇 Gotham City · Laprune88</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+let busy = false;
+const opened = new Set();
+function show(d) {
+  const g = d.game, open = Boolean(g?.open);
+  if (!$("board").children.length)
+    $("board").append(...d.actions.map((_, i) => make("button", { onclick: () => act({ action: "trigger", number: i + 1 }) })));
+  [...$("board").children].forEach((b, i) => {
+    const waiting = open ? d.players.filter((p) => p.missions[p.step] === i + 1).length : 0;
+    b.textContent = `${d.actions[i]}${waiting ? ` (${waiting})` : ""}`;
+    b.className = waiting ? "hot" : ""; b.disabled = !open;
+  });
+  $("start").disabled = open;
+  $("delay").disabled = $("cancel").disabled = $("end").disabled = !open;
+  $("state").textContent = !g ? "Aucune mission lancée." : open ? `Mission en cours · ${g.seconds} s pour valider · ${d.players.length} joueurs` : g.winner ? `🏆 Gagnant : ${g.winner}` : "Mission terminée.";
+  $("paths").replaceChildren(...d.players.map((p) => {
+    const box = make("details", { open: opened.has(p.name) });
+    box.ontoggle = () => box.open ? opened.add(p.name) : opened.delete(p.name);
+    const list = make("ol", {});
+    list.append(...p.missions.map((n, i) => make("li", { textContent: d.actions[n - 1], className: i < p.step ? "done" : i === p.step ? "now" : "" })));
+    box.append(make("summary", { textContent: `${p.name} : ${p.step}/8${p.remaining ? ` · ⏳ ${p.remaining} s` : ""}` }), list);
+    return box;
+  }));
+}
+async function act(body) {
+  busy = true;
+  try { show(await api("/api/mod/game", body && { method: "POST", body: JSON.stringify(body) })); }
+  catch (err) { $("state").textContent = err.message; }
+  busy = false;
+}
+const seconds = () => Number($("seconds").value);
+$("start").onclick = () => act({ action: "start", seconds: seconds() });
+$("delay").onclick = () => act({ action: "delay", seconds: seconds() });
+$("cancel").onclick = () => act({ action: "cancel" });
+$("end").onclick = () => act({ action: "end" });
+const loop = async () => { if (!busy) await act(); setTimeout(loop, 3000); };
+loop();
+</script>
+</body></html>
