@@ -2,7 +2,7 @@
 
 DA et points connus du jeu. Site : **Laprune88**. Jeu : **Le parcours maudit**.
 
-**Version : V1.3.1**
+**Version : V1.4.0**
 Numérotation : Major.Minor.Bugfix
 Source : code Python d’origine, remplacé dans la 1.0.1 (les règles ci-dessous restent à recoder).
 

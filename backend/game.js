@@ -16,8 +16,9 @@ const draw = () => {
 const info = (g) => g && { open: !g.ended_at, winner: g.players?.username ?? null, seconds: g.claim_seconds };
 
 export function gameRoutes(app, need, safe) {
-  const player = need("joueur", "modo", "admin");
-  const staff = need("modo", "admin");
+  const player = need();
+  const viewer = need("game.view", "game.control");
+  const staff = need("game.control");
 
   const view = async (id) => {
     const g = await latest();
@@ -50,7 +51,7 @@ export function gameRoutes(app, need, safe) {
       players: list.map((p) => ({ name: p.players?.username, step: p.step, missions: p.missions, remaining: g.ended_at ? 0 : left(p) })),
     };
   };
-  app.get("/api/mod/game", staff, safe(async (req, res) => res.json(await modView())));
+  app.get("/api/mod/game", viewer, safe(async (req, res) => res.json(await modView())));
 
   app.post("/api/mod/game", staff, safe(async (req, res) => {
     const { action, number, seconds } = req.body ?? {};

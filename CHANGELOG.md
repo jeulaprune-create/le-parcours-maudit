@@ -2,6 +2,9 @@
 
 Format Major.Minor.Bugfix. 
 
+## 1.4.0
+- Gestion des joueurs et des groupes avec droits (modèle Délice TV).
+
 ## 1.3.1
 - Correction : « Base indisponible » (relation ambiguë entre games et players).
 

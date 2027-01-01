@@ -21,8 +21,9 @@ const ready = (async () => {
   const s = await session();
   let me = null;
   if (s) me = await api("/api/me").catch(() => null);
-  if (me && me.role !== "joueur") link("mod.html", "🛡️ Modération");
-  if (me?.role === "admin") link("admin.html", "⚙️ Admin");
+  const can = (...p) => p.some((x) => me?.perms.includes(x));
+  if (can("game.view", "game.control")) link("mod.html", "🛡️ Modération");
+  if (can("users.view", "users.members", "groups", "messages")) link("admin.html", "⚙️ Gestion");
   nav.append(make("button", { textContent: s ? `${me?.name ?? ""} · Déconnexion` : "Se connecter avec Twitch", onclick: s ? logout : login }));
   return me;
 })();
