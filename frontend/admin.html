@@ -197,9 +197,7 @@ run(async () => {
   const tabs = [
     can("users.view", "users.members") && ["users", "Joueurs", loadUsers],
     can("groups") && ["groups", "Groupes", loadGroups],
-    can("messages") && ["editor", "Réponses du robot", async () => {
-      $("fields").replaceChildren(...(await api("/api/admin/messages")).messages.map(field));
-    }],
+    can("messages") && ["editor", "Réponses du robot", async () => $("fields").replaceChildren(...(await api("/api/admin/messages")).messages.map(field))],
     can("appearance") && ["look", "Apparence", loadLook],
   ].filter(Boolean);
   if (!tabs.length) throw new Error("Page réservée à la gestion.");
