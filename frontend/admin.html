@@ -6,30 +6,70 @@
 <link rel="stylesheet" href="style.css">
 <title>Modération · Laprune88</title>
 </head>
-<body><nav id="nav"></nav><main>
+<body><nav id="nav"></nav><main class="wide">
 <h1>⚙️ Gestion</h1>
 <p id="status" role="status"></p>
 <div id="tabs"></div>
 <section id="users" hidden><input id="search" placeholder="Rechercher un joueur"><div id="userlist"></div></section>
 <section id="groups" hidden><form class="panel" id="newgroup"><input name="name" placeholder="Nom du nouveau groupe" maxlength="40" required><button>+ Ajouter</button></form><div id="grouplist"></div></section>
-<form id="editor" hidden><div id="fields"></div><button>Enregistrer les messages</button></form>
-<footer><a href="index.html">Retour au site</a></footer>
+<form id="editor" hidden><div class="split"><aside class="panel" id="legend"></aside><div id="fields"></div></div><button>Enregistrer les messages</button></form>
+
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="auth.js"></script>
 <script>
-const sample = { pseudo: "Alex", jeu: "Le parcours maudit", site: location.origin, nombre: "12" };
+// balise : [explication, exemple]
+const TAGS = {
+  pseudo: ["Nom du viewer", "Alex"], jeu: ["Nom du jeu", "Le parcours maudit"], site: ["Adresse du site", location.origin],
+  etat: ["Chasse en cours ou non", "Une chasse est en cours, confirme ta participation sur le site !"],
+  inscrits: ["Nombre de joueurs inscrits", "42"], victoires: ["Victoires du viewer", "2"],
+  chasses: ["Chasses jouées par le viewer", "5"], etapes: ["Étapes réussies par le viewer", "23"],
+};
+const AVAILABLE = { bienvenue: ["pseudo", "jeu", "site", "etat", "inscrits"], deja: Object.keys(TAGS), erreur: ["pseudo", "jeu", "site"] };
+const EMOJIS = { "Ambiance": "🦇👻🕯️🌙🕸️🕷️💀☠️⚰️🔮🌕🌑🌫️⛈️🌩️🪦⛓️🗝️🏚️🌲🐺🐈‍⬛🦉🐀🩸🧟🧛🧙👹👺👽🤡🎃🦴👁️🔥💨🌀✨", "Enquête": "🔦📻📖🌡️📸🧂✝️🚪💡⚡🔍🔎📟📹🎥📷🎙️🔊🔇📝📋🗺️🧭⏱️⌛🔋🧯🪑🪞🖼️🧸🎵🃏🪬📿💊🧪🫥🫧❄️", "Jeu": "🏃🎯🏆🥇⭐🎉✅❌⏳🚨🥈🥉🏅🎖️👑💎🎮🎲🕹️🚀🏁🚩📢📣🔔🔒🔓⚠️🛑❓❗💯🔁➕➖🆕🆙🎁🎊", "Visages": "😀😁😂🤣😅😊😉😍🥰😎🤩🥳😏🤔🤨😐😮😲😱😨😰😥😢😭😤😡🤯🥶🥵😵🤢🤮😴🤫🤭🫣🫡😈👿", "Gestes": "👋🤚✋👌🤌🤞✌️🤟🤘👉👈👆👇👍👎✊👊👏🙌🫶🤝🙏💪🫵👀🧠", "Cœurs": "❤️🧡💛💚💙💜🖤🤍🤎💔❣️💕💞💓💗💖💘💝➡️⬅️⬆️⬇️▶️⏸️⏹️🔴🟠🟡🟢🔵🟣⚫⚪" };
+// Légende : information seulement.
+$("legend").append(make("h3", { textContent: "Légende des balises" }), ...Object.entries(TAGS).map(([name, [help]]) => {
+  const row = make("p", {});
+  row.append(make("strong", { textContent: `{${name}}` }), make("br", {}), help);
+  return row;
+}));
+const button = (text, onclick, className = "tag") => make("button", { type: "button", textContent: text, className, onclick });
+const closePickers = () => document.querySelectorAll(".picker").forEach((p) => p.hidden = true);
+document.addEventListener("click", (e) => { if (!e.target.closest(".emoji-zone")) closePickers(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePickers(); });
+
+// Panneau d’emojis à onglets, ouvert par le bouton 😀.
+function emojiPicker(insert) {
+  const zone = make("span", { className: "emoji-zone" });
+  const picker = make("div", { className: "picker", hidden: true });
+  const tabs = make("div", { className: "picker-tabs" });
+  const grid = make("div", { className: "picker-grid" });
+  const choose = (title) => {
+    [...tabs.children].forEach((t) => t.classList.toggle("on", t.textContent === title));
+    const symbols = [...new Intl.Segmenter().segment(EMOJIS[title])].map((x) => x.segment);
+    grid.replaceChildren(...symbols.map((s) => button(s, () => insert(s), "emoji")));
+  };
+  tabs.append(...Object.keys(EMOJIS).map((title) => button(title, () => choose(title), "tab")));
+  picker.append(tabs, grid);
+  zone.append(button("😀 Emojis", () => { const wasHidden = picker.hidden; closePickers(); picker.hidden = !wasHidden; }), picker);
+  choose(Object.keys(EMOJIS)[0]);
+  return zone;
+}
+
 function field(m) {
   const box = make("section", { className: "panel" });
   const area = make("textarea", { name: m.key, rows: 3, maxLength: 400, value: m.template });
   const preview = make("div", { className: "preview" });
-  const update = () => preview.textContent = "Aperçu : " + area.value.replace(/\{(\w+)\}/g, (t, n) => sample[n] ?? t);
+  const update = () => preview.textContent = "Aperçu : " + area.value.replace(/\{(\w+)\}/g, (t, n) => AVAILABLE[m.key].includes(n) ? TAGS[n][1] : t);
+  const insert = (text) => {
+    if (area.value.length - (area.selectionEnd - area.selectionStart) + text.length > 400) return;
+    area.setRangeText(text, area.selectionStart, area.selectionEnd, "end"); area.focus(); update();
+  };
   area.addEventListener("input", update);
-  box.append(make("h3", { textContent: m.label }), area);
-  for (const name of Object.keys(sample)) box.append(make("button", { type: "button", className: "tag", textContent: `{${name}}`,
-    onclick: () => { area.setRangeText(`{${name}}`, area.selectionStart, area.selectionEnd, "end"); area.focus(); update(); } }));
-  box.append(make("button", { type: "button", className: "tag", textContent: "Texte d’origine", onclick: () => { area.value = m.original; update(); } }), preview);
+  box.append(make("h3", { textContent: m.label }), area,
+    ...AVAILABLE[m.key].map((name) => button(`{${name}}`, () => insert(`{${name}}`))),
+    emojiPicker(insert), button("Texte d’origine", () => { area.value = m.original; update(); }), preview);
   update();
   return box;
 }

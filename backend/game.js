@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { call } from "./db.js";
+import { call, getPlayer } from "./db.js";
 import { MISSIONS } from "./missions-list.js";
 
 const STEPS = 8;
@@ -24,12 +24,23 @@ export function gameRoutes(app, need, safe) {
     const g = await latest();
     const p = g && (await call(`game_paths?game_id=eq.${g.id}&twitch_user_id=eq.${id}`)).data[0];
     return {
-      game: info(g), inGame: Boolean(p), step: p?.step ?? 0,
+      game: info(g), inGame: Boolean(p), registered: Boolean(await getPlayer(`twitch_user_id=eq.${id}`)), step: p?.step ?? 0,
       mission: p && !g.ended_at ? MISSIONS[p.missions[p.step] - 1] ?? null : null,
       remaining: p && !g.ended_at ? left(p) : 0,
     };
   };
   app.get("/api/game", player, safe(async (req, res) => res.json(await view(req.user.id))));
+
+  app.post("/api/game/join", player, safe(async (req, res) => {
+    const g = await latest();
+    if (!g || g.ended_at) return res.status(409).json({ error: "Aucune mission à rejoindre." });
+    if (!(await getPlayer(`twitch_user_id=eq.${req.user.id}`))) return res.status(403).json({ error: "Tape !init dans le chat d’abord." });
+    // Un double clic ne retire pas un nouveau parcours.
+    await call("game_paths?on_conflict=game_id,twitch_user_id", {
+      method: "POST", prefer: "resolution=ignore-duplicates", body: { game_id: g.id, twitch_user_id: req.user.id, missions: draw() },
+    });
+    res.json(await view(req.user.id));
+  }));
 
   app.post("/api/game/claim", player, safe(async (req, res) => {
     const g = await latest();
@@ -63,15 +74,7 @@ export function gameRoutes(app, need, safe) {
     if (action === "start") {
       if (g) return fail("Une mission est déjà en cours.");
       if (!validDelay) return fail("Délai : de 10 à 900 secondes.");
-      const players = (await call("players?select=twitch_user_id")).data;
-      if (!players.length) return fail("Aucun joueur : il faut d’abord faire !init.");
-      const [created] = (await call("games", { method: "POST", prefer: rep, body: { started_by: req.user.id, claim_seconds: seconds } })).data;
-      try {
-        await call("game_paths", { method: "POST", body: players.map((p) => ({ game_id: created.id, twitch_user_id: p.twitch_user_id, missions: draw() })) });
-      } catch (err) {
-        await call(`games?id=eq.${created.id}`, { method: "DELETE" });
-        throw err;
-      }
+      await call("games", { method: "POST", body: { started_by: req.user.id, claim_seconds: seconds } });
     } else if (!g) return fail("Aucune mission en cours.");
     else if (action === "trigger") {
       const hit = (await paths(g.id)).filter((p) => p.missions[p.step] === number);

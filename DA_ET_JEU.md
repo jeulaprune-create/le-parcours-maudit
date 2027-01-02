@@ -2,7 +2,7 @@
 
 DA et points connus du jeu. Site : **Laprune88**. Jeu : **Le parcours maudit**.
 
-**Version : V1.4.0**
+**Version : V1.5.6**
 Numérotation : Major.Minor.Bugfix
 Source : code Python d’origine, remplacé dans la 1.0.1 (les règles ci-dessous restent à recoder).
 
@@ -44,9 +44,9 @@ Vocabulaire : enquête, mission, parcours, « Centre de contrôle de Gotham ».
 
 ### Déroulement
 1. Les viewers s’inscrivent avec `!init` avant le lancement.
-2. Chaque viewer reçoit **8 missions distinctes** tirées au hasard parmi **30**.
+2. Chaque participant reçoit **8 missions distinctes** tirées au hasard parmi **30**.
 3. Il ne voit que sa mission actuelle. Les modérateurs voient tous les parcours.
-4. Un modérateur démarre la partie. Les inscriptions se ferment.
+4. Un modérateur lance la mission. Chaque joueur confirme sa participation (bouton) et reçoit alors son parcours.
 5. Quand un événement se produit, un modérateur le valide.
 6. Les viewers dont c’est la mission active ont un délai réglable (120 secondes par défaut) pour cliquer « Valider ma mission ».
 7. Le premier qui réclame sa 8e mission gagne et la partie se termine.
