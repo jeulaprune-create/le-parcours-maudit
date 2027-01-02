@@ -11,13 +11,35 @@
 <p id="status" role="status"></p>
 <div id="tabs"></div>
 <section id="users" hidden><input id="search" placeholder="Rechercher un joueur"><div id="userlist"></div></section>
+<form id="look" hidden>
+<div class="split look">
+<div>
+<div class="panel">
+<div class="group"><h3>🧭 Barre du haut et icône du site</h3><div class="form-grid"><label>Couleur de la barre<input type="color" name="navColor"></label><label>Image de la barre<input type="file" id="navfile" accept="image/jpeg,image/png,image/webp"></label></div><button type="button" class="tag" id="nonavimage">Retirer l’image de la barre</button><div id="navfields"></div></div>
+<div class="group"><h3>🔲 Cases de « Mon parcours »</h3><div id="stepfields"></div></div>
+<div class="group"><h3>🎨 Couleurs</h3><p>Ambiances prêtes à l’emploi :</p><div id="presets"></div><div class="form-grid"><label>Couleur principale<input type="color" name="accent"></label><label>Sous-titres<input type="color" name="heading"></label><label>Panneaux<input type="color" name="panel"></label><label>Opacité des panneaux<input type="range" name="opacity" min="0.4" max="1" step="0.02"></label></div></div>
+<div class="group"><h3>🖼️ Fond</h3><div class="form-grid"><label>Nouvelle image (4 Mo max.)<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label><label>Cadrage<select name="position"><option value="center">Centre</option><option value="top">Haut</option><option value="bottom">Bas</option><option value="left">Gauche</option><option value="right">Droite</option></select></label><label>Assombrir l’image<input type="range" name="darkness" min="0" max="0.9" step="0.05"></label></div><button type="button" class="tag" id="original">Image d’origine</button><button type="button" class="tag" id="noimage">Sans image</button></div>
+<div class="group"><h3>🔘 Boutons</h3><div class="form-grid"><label>Couleur<input type="color" name="button"></label><label>Texte<input type="color" name="buttonText"></label><label>Arrondi<input type="range" name="radius" min="0" max="30" step="1"></label><label>Style<select name="buttonStyle"><option value="plein">Plein</option><option value="contour">Contour</option></select></label></div></div>
+<div class="group"><h3>🔤 Polices</h3><div class="form-grid"><fieldset><legend>Titres</legend><label>Choisir<select name="titleFont"><option value="system-ui">Police du système</option><option value="Cinzel">Cinzel</option><option value="Creepster">Creepster</option><option value="Special Elite">Special Elite</option><option value="Bebas Neue">Bebas Neue</option><option value="Nosifer">Nosifer</option><option value="Poppins">Poppins</option></select></label><label>Ou téléverser la mienne<input type="file" data-font="titleFont" accept=".woff2,.woff,.ttf,.otf"></label></fieldset><fieldset><legend>Texte</legend><label>Choisir<select name="font"><option value="system-ui">Police du système</option><option value="Cinzel">Cinzel</option><option value="Creepster">Creepster</option><option value="Special Elite">Special Elite</option><option value="Bebas Neue">Bebas Neue</option><option value="Nosifer">Nosifer</option><option value="Poppins">Poppins</option></select></label><label>Ou téléverser la mienne<input type="file" data-font="font" accept=".woff2,.woff,.ttf,.otf"></label></fieldset></div></div>
+<div class="group"><h3>📝 Textes et logos</h3><p>Ouvre une zone, écris, puis sélectionne un mot pour le mettre en forme.</p><div id="texts"></div></div>
+</div>
+</div>
+<aside class="site-preview"><small>Aperçu en direct</small>
+<nav class="nav-preview"><a data-nav="home" class="on"></a><a data-nav="mod"></a><a data-nav="admin"></a></nav>
+<header class="hero"><h1></h1><h2></h2></header><p id="intro"></p>
+<div class="panel"><h3 data-sec="path"></h3><div class="path"><div data-step="done"></div><div class="cur" data-step="current"></div><div data-step="locked"></div><div data-step="locked"></div><div data-step="locked"></div><div data-step="locked"></div><div data-step="locked"></div><div data-step="locked"></div></div><p>Exemple de texte d’une mission.</p><button type="button">Valider ma mission</button></div></aside>
+</div>
+<div class="save-bar"><span id="dirty">Aucun changement</span><button type="button" class="tag" id="revert">Annuler mes changements</button><button>Enregistrer l’apparence</button></div>
+</form>
 <section id="groups" hidden><form class="panel" id="newgroup"><input name="name" placeholder="Nom du nouveau groupe" maxlength="40" required><button>+ Ajouter</button></form><div id="grouplist"></div></section>
 <form id="editor" hidden><div class="split"><aside class="panel" id="legend"></aside><div id="fields"></div></div><button>Enregistrer les messages</button></form>
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="theme.js"></script>
 <script src="auth.js"></script>
+<script src="look.js"></script>
 <script>
 // balise : [explication, exemple]
 const TAGS = {
@@ -122,6 +144,52 @@ async function loadGroups() {
   }));
 }
 $("newgroup").onsubmit = (e) => { e.preventDefault(); run(async () => { await send("groups", "POST", { name: e.target.name.value }); e.target.reset(); await loadGroups(); }); };
+let look;
+const form = $("look");
+function preview() {
+  dirty(true);
+  for (const el of form.elements) if (el.name) look[el.name] = el.type === "range" ? Number(el.value) : el.value;
+  applyTheme(look);
+}
+async function loadLook() {
+  const received = await (await fetch(`${CONFIG.api}/theme`, { cache: "no-store" })).json();
+  look = complete(received);
+  if (!received.sections) say("⚠️ Le serveur Render n’est pas à jour : certains réglages ne seront pas conservés. Redéploie-le.");
+  fillForm();
+  buildTexts();
+  dirty(false);
+}
+form.oninput = (e) => { if (e.target.type !== "file") preview(); };
+for (const input of form.querySelectorAll("[data-font]")) input.onchange = () => run(async () => {
+  const url = await upload(input.files[0]);
+  if (url) { look[input.dataset.font] = url; fillForm(); dirty(true); say("Police en aperçu : enregistre pour conserver."); }
+});
+const dirty = (on) => $("dirty").textContent = on ? "● Changements non enregistrés" : "Aucun changement";
+const PRESETS = { "🦇 Or de Gotham": ["#f5cc55", "#f3d677", "#1b2635", "#f5c84b", "#10151e"], "👻 Spectre": ["#6ff0b0", "#b6f5d6", "#10261f", "#3fd18e", "#06140e"], "🩸 Sang": ["#ff6b6b", "#ffb3a7", "#26121a", "#c9303e", "#ffffff"], "🔮 Arcane": ["#c9a2ff", "#e2ccff", "#201735", "#8b5cf6", "#ffffff"] };
+$("presets").append(...Object.entries(PRESETS).map(([name, c]) => button(name, () => {
+  [look.accent, look.heading, look.panel, look.button, look.buttonText] = c;
+  fillForm(); dirty(true);
+})));
+$("revert").onclick = () => run(async () => { await loadLook(); say("Changements annulés."); });
+const setImage = (image) => { look.image = image; preview(); say("Aperçu : enregistre pour conserver."); };
+$("navfile").onchange = () => run(async () => {
+  const url = await upload($("navfile").files[0]);
+  if (url) { look.navImage = url; preview(); say("Image en aperçu : enregistre pour conserver."); }
+});
+$("nonavimage").onclick = () => { look.navImage = ""; preview(); };
+$("original").onclick = () => setImage("default");
+$("noimage").onclick = () => setImage("none");
+$("file").onchange = () => run(async () => {
+  const url = await upload($("file").files[0]);
+  if (url) setImage(url);
+});
+form.onsubmit = (e) => { e.preventDefault(); run(async () => {
+  preview();
+  localStorage.setItem("theme2", JSON.stringify(await send("theme", "PUT", look)));
+  dirty(false);
+  say("✅ Apparence enregistrée.");
+}); };
+
 run(async () => {
   me = await ready;
   if (!me) throw new Error("Connectez-vous avec Twitch.");
@@ -129,7 +197,10 @@ run(async () => {
   const tabs = [
     can("users.view", "users.members") && ["users", "Joueurs", loadUsers],
     can("groups") && ["groups", "Groupes", loadGroups],
-    can("messages") && ["editor", "Réponses du robot", async () => $("fields").replaceChildren(...(await api("/api/admin/messages")).messages.map(field))],
+    can("messages") && ["editor", "Réponses du robot", async () => {
+      $("fields").replaceChildren(...(await api("/api/admin/messages")).messages.map(field));
+    }],
+    can("appearance") && ["look", "Apparence", loadLook],
   ].filter(Boolean);
   if (!tabs.length) throw new Error("Page réservée à la gestion.");
   const open = (id, load) => run(async () => { say(""); for (const [t] of tabs) $(t).hidden = t !== id; await load(); });

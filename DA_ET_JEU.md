@@ -2,7 +2,7 @@
 
 DA et points connus du jeu. Site : **Laprune88**. Jeu : **Le parcours maudit**.
 
-**Version : V1.5.6**
+**Version : V1.6.7**
 Numérotation : Major.Minor.Bugfix
 Source : code Python d’origine, remplacé dans la 1.0.1 (les règles ci-dessous restent à recoder).
 
@@ -34,6 +34,7 @@ Vocabulaire : enquête, mission, parcours, « Centre de contrôle de Gotham ».
 | Étape réussie | `#3f725a` |
 
 ### Forme
+- Image de fond (`frontend/img/fond.jpg`) et couleurs modifiables dans Gestion, onglet Apparence.
 - Police système (`system-ui`).
 - Panneaux arrondis (20 px), boutons (12 px), ombre légère.
 - En-tête centré. Largeur : 750 px (joueur), 1100 px (modération).

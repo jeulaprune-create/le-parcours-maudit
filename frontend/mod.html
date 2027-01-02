@@ -8,15 +8,16 @@
 </head>
 <body><nav id="nav"></nav><main class="wide">
 <h1>🛡️ Modération</h1>
-<section class="panel"><h3>Mission</h3><label for="seconds">Délai pour valider (secondes)</label><input id="seconds" type="number" min="10" max="900" value="120"><button id="start">🚀 Lancer une mission</button><button id="delay" class="tag">Changer le délai</button><button id="cancel" class="tag">Annuler les validations en attente</button><button id="end" class="tag">Terminer la mission</button><p id="state" role="status">Chargement…</p></section>
+<section class="panel"><h3 data-sec="mission">Mission</h3><label for="seconds">Délai pour valider (secondes)</label><input id="seconds" type="number" min="10" max="900" value="120"><button id="start">🚀 Lancer une mission</button><button id="delay" class="tag">Changer le délai</button><button id="cancel" class="tag">Annuler les validations en attente</button><button id="end" class="tag">Terminer la mission</button><p id="state" role="status">Chargement…</p></section>
 <div class="columns">
-<section class="panel"><h3>Que se passe-t-il en jeu ?</h3><div class="board" id="board"></div></section>
-<section class="panel"><h3>Parcours des joueurs</h3><div id="paths"></div></section>
+<section class="panel"><h3 data-sec="actions">Que se passe-t-il en jeu ?</h3><div class="board" id="board"></div></section>
+<section class="panel"><h3 data-sec="paths">Parcours des joueurs</h3><div id="paths"></div></section>
 </div>
 <footer>🦇 Gotham City · Laprune88</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="theme.js"></script>
 <script src="auth.js"></script>
 <script>
 let busy = false;

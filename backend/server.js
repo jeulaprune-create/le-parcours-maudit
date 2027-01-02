@@ -5,6 +5,7 @@ import * as db from "./db.js";
 import { call } from "./db.js";
 import { gameRoutes } from "./game.js";
 import { adminRoutes, loadAccess } from "./admin.js";
+import { themeRoutes } from "./theme.js";
 
 const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url)));
 const { PORT = 3000, INIT_KEY } = process.env;
@@ -92,6 +93,7 @@ app.get("/api/me", need(), safe(async (req, res) => {
   res.json({ name: player?.username ?? req.user.name, isSuper, perms, groups });
 }));
 adminRoutes(app, need, safe);
+themeRoutes(app, need, safe);
 
 // Classement et statistiques : réservés aux personnes connectées.
 app.get("/api/leaderboard", need(), safe(async (req, res) => {

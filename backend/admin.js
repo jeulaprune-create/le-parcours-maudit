@@ -3,7 +3,7 @@ import { call, getPlayer, getRole } from "./db.js";
 export const PERMISSIONS = {
   "game.view": "Voir les parcours", "game.control": "Piloter la chasse",
   "users.view": "Voir les profils", "users.members": "Changer les groupes des autres",
-  groups: "Créer et modifier les groupes", messages: "Réponses du robot",
+  groups: "Créer et modifier les groupes", messages: "Réponses du robot", appearance: "Changer l’apparence",
 };
 const ALL = Object.keys(PERMISSIONS);
 const groups = async () => (await call("groups?select=*&order=name")).data;

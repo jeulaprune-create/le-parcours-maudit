@@ -2,6 +2,31 @@
 
 Format Major.Minor.Bugfix. 
 
+## 1.6.7
+- Retrait de l’envoi direct au chat Twitch (retour au fonctionnement 1.6.5).
+
+## 1.6.6
+- Messages dans le chat au lancement, à la fin et à la victoire.
+
+## 1.6.5
+- Icônes des cases du parcours modifiables.
+
+## 1.6.4
+- Barre du haut : icônes, noms, logo, couleur ou image. Icône de l’onglet du navigateur.
+
+## 1.6.3
+- Correction de l’erreur « startsWith » avec un serveur plus ancien.
+- Apparence dans un seul panneau.
+
+## 1.6.2
+- Panneau Apparence réorganisé avec onglets, aperçu en direct et ambiances.
+
+## 1.6.1
+- Boutons, logos, polices (dont téléversées), textes mis en forme.
+
+## 1.6.0
+- Apparence réglable dans Gestion, image de fond.
+
 ## 1.5.6
 - Beaucoup plus d’emojis et de catégories.
 

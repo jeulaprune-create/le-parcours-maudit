@@ -8,21 +8,26 @@
 </head>
 <body><nav id="nav"></nav><main>
 <header class="hero"><h1>🦇 Laprune88</h1><h2>Le parcours maudit</h2></header>
-<section class="panel"><h3>Mon parcours</h3><div class="path" id="path"></div><p class="big" id="text">Connecte-toi avec Twitch pour voir ton parcours.</p><p id="info" role="status"></p><button id="join" hidden>🙋 Je participe</button><button id="claim" hidden>Valider ma mission</button></section>
-<section class="panel" id="stats" hidden><h3>Mes statistiques</h3><div class="figures"><div><b class="total" id="wins">0</b>victoires</div><div><b class="total" id="games">0</b>chasses</div><div><b class="total" id="steps">0</b>étapes réussies</div></div></section>
-<section class="panel" id="board" hidden><h3>🏆 Classement des Lapruniens</h3><p id="total"></p><div class="scroll"><table><thead><tr><th>#</th><th>Joueur</th><th>Victoires</th><th>Chasses</th><th>Étapes</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p id="intro"></p>
+<section class="panel"><h3 data-sec="path">Mon parcours</h3><div class="path" id="path"></div><p class="big" id="text">Connecte-toi avec Twitch pour voir ton parcours.</p><p id="info" role="status"></p><button id="join" hidden>🙋 Je participe</button><button id="claim" hidden>Valider ma mission</button></section>
+<section class="panel" id="stats" hidden><h3 data-sec="stats">Mes statistiques</h3><div class="figures"><div><b class="total" id="wins">0</b>victoires</div><div><b class="total" id="games">0</b>chasses</div><div><b class="total" id="steps">0</b>étapes réussies</div></div></section>
+<section class="panel" id="board" hidden><h3 data-sec="board">Classement des Lapruniens</h3><p id="total"></p><div class="scroll"><table><thead><tr><th>#</th><th>Joueur</th><th>Victoires</th><th>Chasses</th><th>Étapes</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <footer>🦇 Gotham City · Laprune88</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="theme.js"></script>
 <script src="auth.js"></script>
 <script>
 function show(d) {
   const g = d.game;
   $("path").replaceChildren(...Array.from({ length: 8 }, (_, i) => {
     const current = i === d.step && Boolean(d.mission);
-    return make("div", { textContent: i < d.step ? "✓" : current ? "🦇" : "🔒", className: current ? "cur" : "" });
+    const cell = make("div", { className: current ? "cur" : "" });
+    cell.dataset.step = i < d.step ? "done" : current ? "current" : "locked";
+    return cell;
   }));
+  decorateSteps();
   $("text").textContent = !g ? "Aucune mission pour le moment."
     : !g.open ? (g.winner ? `🏆 ${g.winner} a terminé le parcours !` : "Mission terminée.")
     : d.inGame ? d.mission : d.registered ? "Une mission est lancée ! Veux-tu participer ?" : "Une mission est lancée ! Tape !init dans le chat, puis confirme ici.";
